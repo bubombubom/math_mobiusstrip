@@ -23,6 +23,7 @@ const COL_C = [90, 200, 120];   // green
 const DARK = [40, 40, 40];
 
 // ---- State ----
+let cutRow;
 let twistSlider, cutSelect, cutBtn, spreadSlider, antBtn, resetBtn, edgeBox, info, panel;
 let antOn = false, antU = 0, trail = [];
 let cutProgress = 0, cutting = false;
@@ -50,23 +51,24 @@ function setup() {
   createSpan('Half-twists: ').parent(panel);
   twistSlider = createSlider(0, 3, 1, 1).parent(panel);
   twistSlider.style('width', '120px');
-  twistSlider.input(resetAll);
+  twistSlider.input(onTwistChange);
   createElement('br').parent(panel);
 
-  createSpan('Cut: ').parent(panel);
-  cutSelect = createSelect().parent(panel);
+  // Cutting controls — only shown for the Möbius strip (1 half-twist)
+  cutRow = createDiv('').parent(panel);
+  createSpan('Cut: ').parent(cutRow);
+  cutSelect = createSelect().parent(cutRow);
   cutSelect.option('No cut', 'none');
   cutSelect.option('Cut down the middle', 'middle');
   cutSelect.option('Cut at one-third', 'thirds');
   cutSelect.changed(resetAll);
-  cutBtn = createButton('✂ Cut!').parent(panel);
+  cutBtn = createButton('✂ Cut!').parent(cutRow);
   cutBtn.mousePressed(startCut);
-  createElement('br').parent(panel);
+  createElement('br').parent(cutRow);
 
-  createSpan('Pull pieces apart: ').parent(panel);
-  spreadSlider = createSlider(0, 1, 0, 0.01).parent(panel);
+  createSpan('Pull pieces apart: ').parent(cutRow);
+  spreadSlider = createSlider(0, 1, 0, 0.01).parent(cutRow);
   spreadSlider.style('width', '110px');
-  createElement('br').parent(panel);
 
   edgeBox = createCheckbox(' Highlight edges', true).parent(panel);
 
@@ -86,6 +88,17 @@ function setup() {
 function resetAnt() {
   antU = 0;
   trail = [];
+}
+
+// Show the cutting controls only when the strip is a Möbius strip
+function onTwistChange() {
+  if (twistSlider.value() === 1) {
+    cutRow.show();
+  } else {
+    cutSelect.selected('none');
+    cutRow.hide();
+  }
+  resetAll();
 }
 
 function resetAll() {
@@ -349,7 +362,7 @@ function makeInfo(n, odd, cut, done, canSpread, pieces) {
   s += `<b>Pieces:</b> ${pieces}<br>`;
   if (cut === 'middle') {
     if (n === 0) s += 'Result: <b>2 separate loops</b>.';
-    else if (n === 1) s += 'Result: <b>1 long loop</b>, tawice as long, with 2 full twists. It has 2 sides, so it is no longer a Möbius strip!';
+    else if (n === 1) s += 'Result: <b>1 long loop</b>, twice as long, with 2 full twists. It has 2 sides, so it is no longer a Möbius strip!';
     else if (n === 2) s += 'Result: <b>2 loops linked together</b> like a chain.';
     else s += 'Result: <b>1 long loop tied in a knot</b> (a trefoil knot)!';
   } else {
